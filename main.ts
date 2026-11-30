@@ -12,11 +12,28 @@
 //
 // Why this line won over the other two variants is in NOTES.md.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "My human farts, the whole room looks at me, and somehow I'm the one who ends up outside.";
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
+
+// Read-back validation: the file on disk must be byte-identical to LINE,
+// exactly one line, and inside the 1-140 character gate. Fail loudly
+// instead of leaving a bad entry file behind.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt is not byte-identical to the chosen line");
+}
+if (written.includes("\n")) {
+  throw new Error("entry.txt must be exactly one line");
+}
+if (written.length < 1 || written.length > 140) {
+  throw new Error(
+    `entry.txt length ${written.length} is outside the 1-140 character gate`,
+  );
+}
+
 console.log(LINE);
